@@ -1,0 +1,129 @@
+/* Yajra DataTable Custom Styling */
+
+table.dataTable {
+    width: 100% !important;
+    border-collapse: collapse !important;
+}
+
+table.dataTable thead th {
+    background: #1e293b !important;
+    color: white !important;
+    padding: 14px !important;
+    text-align: center !important;
+}
+
+table.dataTable tbody td {
+    padding: 14px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+table.dataTable tbody tr:hover {
+    background: #f8fafc !important;
+}
+
+/* Status */
+
+.status-active {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    padding: 6px 12px !important;
+    border-radius: 20px !important;
+    font-size: 13px !important;
+    font-weight: bold !important;
+}
+
+.status-inactive {
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+    padding: 6px 12px !important;
+    border-radius: 20px !important;
+    font-size: 13px !important;
+    font-weight: bold !important;
+}
+
+/* Action Buttons */
+
+.action-btns {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-btn {
+    background: #2563eb !important;
+    color: white !important;
+    padding: 8px 14px !important;
+    border-radius: 6px !important;
+    text-decoration: none !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+.edit-btn:hover {
+    background: #1d4ed8 !important;
+}
+
+.delete-btn {
+    background: #dc2626 !important;
+    color: white !important;
+    padding: 8px 14px !important;
+    border: none !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+.delete-btn:hover {
+    background: #b91c1c !important;
+}
+
+/* Search Box */
+
+.dataTables_filter input {
+    border: 1px solid #d1d5db !important;
+    border-radius: 8px !important;
+    padding: 8px 12px !important;
+    margin-left: 8px !important;
+}
+
+/* Show Entries */
+
+.dataTables_length select {
+    border: 1px solid #d1d5db !important;
+    border-radius: 6px !important;
+    padding: 5px !important;
+}
+
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+    margin-bottom: 20px;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate {
+    margin-top: 15px;
+}
+
+/* Pagination */
+
+.dataTables_paginate .paginate_button {
+    border-radius: 50% !important;
+    margin: 0 3px !important;
+    min-width: 35px !important;
+    height: 35px !important;
+    line-height: 22px !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    background: #2563eb !important;
+    color: white !important;
+    border: none !important;
+}
+
+/* .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: #2563eb !important;
+            color: white !important;
+        } */

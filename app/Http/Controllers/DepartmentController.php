@@ -1,0 +1,229 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Yajra\DataTables\Facades\DataTables;
+use App\Models\Department;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+class DepartmentController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        return view('management.departments.index');
+    }
+
+    public function getDepartments()
+    {
+        $departments = Department::query();
+
+        return DataTables::of($departments)
+
+            ->addIndexColumn()
+
+            ->addColumn('status_badge', function ($department) {
+
+                if ($department->status == 'Active') {
+
+                    return '<span class="status-active">Active</span>';
+                }
+
+                return '<span class="status-inactive">Inactive</span>';
+            })
+
+            ->addColumn('action', function ($department) {
+
+                return '
+    <div class="action-btns">
+
+        <a href="/departments/' . $department->id . '/edit"
+           class="edit-btn">
+           Edit
+        </a>
+
+        <button class="delete-btn">
+            Delete
+        </button>
+
+    </div>
+    ';
+            })
+
+            ->rawColumns([
+                'status_badge',
+                'action'
+            ])
+
+            ->make(true);
+    }
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('management.departments.create');
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        try {
+
+            $request->validate([
+
+                'department_name' => 'required',
+
+                'department_code' => 'required|unique:departments',
+
+                'department_type' => 'required',
+
+                'intake_capacity' => 'required|integer',
+
+                'established_year' => 'required|digits:4',
+
+                'status' => 'required'
+
+            ]);
+
+            Department::create([
+
+                'department_name' => $request->department_name,
+
+                'department_code' => $request->department_code,
+
+                'department_type' => $request->department_type,
+
+                'intake_capacity' => $request->intake_capacity,
+
+                'established_year' => $request->established_year,
+
+                'status' => $request->status
+
+
+            ]);
+
+            return redirect('/departments')
+                ->with('success', 'Department Added Successfully');
+
+        } catch (ValidationException $e) {
+
+            return redirect('/departments/create')
+                ->withErrors($e->errors())
+                ->withInput();
+
+        } catch (Throwable $e) {
+
+            \Log::error($e->getMessage());
+
+            return redirect('/departments')
+                ->with('error', 'Something went wrong');
+        }
+    }
+
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Department $department)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit($id)
+    {
+        try {
+
+            $department = Department::findOrFail($id);
+
+            return view('management.departments.edit', compact('department'));
+
+        } catch (Throwable $e) {
+
+            \Log::error($e->getMessage());
+
+            return redirect('/departments')->with(['error' => "Something went wrong"]);
+
+        }
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, $id)
+    {
+        try {
+
+            $request->validate([
+                'department_name' => 'required',
+                'department_code' => 'required|unique:departments,department_code,' . $id . ',id',
+                'department_type' => 'required',
+                'intake_capacity' => 'required|integer|min:1',
+                'established_year' => 'required|digits:4',
+                'status' => 'required'
+            ]);
+
+            $department = Department::findOrFail($id);
+
+            $department->update([
+
+                'department_name' => $request->department_name,
+                'department_code' => $request->department_code,
+                'department_type' => $request->department_type,
+                'intake_capacity' => $request->intake_capacity,
+                'established_year' => $request->established_year,
+                'status' => $request->status
+
+            ]);
+
+            return redirect('/departments')
+                ->with('update', 'Department Updated Successfully');
+
+        } catch (ValidationException $e) {
+
+            return redirect("/departments/{$id}/edit")
+                ->withErrors($e->errors())
+                ->withInput();
+
+        } catch (Throwable $e) {
+
+            \Log::error($e->getMessage());
+
+            return redirect('/departments')
+                ->with('error', 'Something went wrong');
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($departmentId)
+    {
+        try {
+
+            $department = Department::findOrFail($departmentId);
+
+            $department->delete();
+
+        } catch (Throwable $e) {
+
+            \Log::error($e->getMessage());
+
+            return redirect('/departments')->with(['error' => "Something went wrong"]);
+
+        }
+
+        return redirect('/departments')->with('delete', 'Department Deleted Successfully');
+
+    }
+
+}
