@@ -10,6 +10,7 @@ use App\Models\Student;
 use App\Models\Staff;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Throwable;
 
 class AttendanceController extends Controller
@@ -26,7 +27,7 @@ class AttendanceController extends Controller
     {
         $student = Student::findOrFail($id);
 
-        if (auth()->user()->role == 'management') {
+        if (Auth::user()->role == 'management') {
             $courses = Course::all();
         } else {
             $staff = $this->getLoggedInStaff();
