@@ -27,7 +27,7 @@ class AttendanceController extends Controller
     {
         $student = Student::findOrFail($id);
 
-        if (Auth::user()->role == 'management') {
+        if (auth()->user()->role == 'management') {
             $courses = Course::all();
         } else {
             $staff = $this->getLoggedInStaff();
