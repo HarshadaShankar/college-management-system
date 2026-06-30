@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Staff;
 use App\Models\Department;
 use App\Models\Designation;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -44,20 +45,41 @@ class StaffController extends Controller
 
             ->addColumn('action', function ($staff) {
 
-                return '
-            <div class="action-btns">
+                $buttons = '<div class="action-btns">';
 
+                if (hasPermission('STAFF', 'read')) {
+
+                    if (hasPermission('STAFF', 'update')) {
+                        $buttons .= '
                 <a href="/staff/' . $staff->id . '/edit"
                    class="edit-btn">
                    Edit
-                </a>
-                
-                <button class="delete-btn">
-                   Delete
-                </button>
+                </a>';
+                    }
 
-            </div>
-            ';
+                    if (hasPermission('STAFF', 'delete')) {
+                        $buttons .= '
+                 <button class="delete-btn">
+                   Delete
+                </button>';
+                    }
+
+                    if (
+                        !hasPermission('STAFF', 'update')
+                        &&
+                        !hasPermission('STAFF', 'delete')
+                    ) {
+                        $buttons .= '
+            <span style="color:#64748b;">
+            View Only
+            </span>';
+                    }
+                }
+
+                $buttons .= '</div>';
+
+
+                return $buttons;
             })
 
             ->rawColumns([
@@ -147,16 +169,14 @@ class StaffController extends Controller
 
             return redirect('/staff')
                 ->with('success', 'Staff Added Successfully');
-
         } catch (ValidationException $e) {
 
             return redirect('/staff/create')
                 ->withErrors($e->errors())
                 ->withInput();
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/staffs')
                 ->with('error', 'Something went wrong');
@@ -174,10 +194,9 @@ class StaffController extends Controller
             $designations = Designation::all();
 
             return view('management.staffs.edit', compact('staff', 'departments', 'designations'));
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/staff')
                 ->with('error', 'Something went wrong');
@@ -248,16 +267,14 @@ class StaffController extends Controller
 
             return redirect('/staff')
                 ->with('update', 'Staff Updated Successfully');
-
         } catch (ValidationException $e) {
 
             return redirect("/staff/{$id}/edit")
                 ->withErrors($e->errors())
                 ->withInput();
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/staff')
                 ->with('error', 'Something went wrong');
@@ -274,10 +291,9 @@ class StaffController extends Controller
 
             return redirect('/staff')
                 ->with('delete', 'Staff Deleted Successfully');
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/staff')
                 ->with('error', 'Something went wrong');

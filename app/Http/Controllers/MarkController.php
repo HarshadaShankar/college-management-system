@@ -8,8 +8,11 @@ use Illuminate\Http\Request;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Mark;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
+
 class MarkController extends Controller
 {
 
@@ -17,14 +20,21 @@ class MarkController extends Controller
     {
         return Staff::where(
             'email',
-            auth()->user()->email
+            Auth::user()->email
         )->first();
     }
+
+
     public function index($id)
     {
+
+        if (!hasPermission('MARK', 'read')) {
+            abort(403);
+        }
+
         $student = Student::findOrFail($id);
 
-        if (auth()->user()->role == 'staff') {
+        if (Auth::user()->role == 'staff') {
 
             $staff = $this->getLoggedInStaff();
 
@@ -33,10 +43,9 @@ class MarkController extends Controller
             }
         }
 
-        if (auth()->user()->role == 'management') {
+        if (Auth::user()->role == 'management') {
 
             $courses = Course::all();
-
         } else {
 
             $staff = $this->getLoggedInStaff();
@@ -61,12 +70,13 @@ class MarkController extends Controller
             'student',
             'courses',
             'marks',
-            'editMark'
+            'editMark',
         ));
     }
 
     public function marksHistoryData($id)
     {
+
         $marks = Mark::with('course')
             ->where('student_id', $id);
 
@@ -87,32 +97,48 @@ class MarkController extends Controller
 
             ->addColumn('action', function ($mark) {
 
-                return '
-        <div class="action-btns">
+                $buttons = '<div class="action-btns">';
 
-            <a href="?edit=' . $mark->id . '" class="edit-btn">
-                Edit
-            </a>
 
-            <form action="/marks/' . $mark->id . '" method="POST" style="display:inline;">
-                ' . csrf_field() . '
-                ' . method_field('DELETE') . '
+                if (hasPermission('MARK', 'update')) {
 
-                <button type="submit" class="delete-btn">
-                    Delete
-                </button>
-            </form>
+                    $buttons .= '
+        <a href="?edit=' . $mark->id . '" class="edit-btn">
+        Edit
+        </a>';
+                }
 
-        </div>
-    ';
+
+                if (hasPermission('MARK', 'delete')) {
+
+                    $buttons .= '
+        <form action="/marks/' . $mark->id . '" method="POST">
+        ' . csrf_field() . '
+        ' . method_field('DELETE') . '
+
+        <button class="delete-btn">
+        Delete
+        </button>
+
+        </form>';
+                }
+
+
+                $buttons .= '</div>';
+
+                return $buttons;
             })
 
             ->rawColumns(['action'])
 
             ->make(true);
     }
+
     public function store(Request $request, $id)
     {
+        if (!hasPermission('MARK', 'write')) {
+            abort(403);
+        }
 
         try {
             $request->validate([
@@ -134,16 +160,14 @@ class MarkController extends Controller
 
             return redirect()->back()
                 ->with('success', 'Mark added successfully');
-
         } catch (ValidationException $e) {
 
             return back()
                 ->withErrors($e->errors())
                 ->withInput();
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/staff/students')
                 ->with('error', 'Something went wrong');
@@ -153,6 +177,10 @@ class MarkController extends Controller
 
     public function update(Request $request, $id)
     {
+        if (!hasPermission('MARK', 'update')) {
+            abort(403);
+        }
+
         try {
 
             $request->validate([
@@ -168,7 +196,7 @@ class MarkController extends Controller
 
             $student = Student::findOrFail($mark->student_id);
 
-            if (auth()->user()->role == 'staff') {
+            if (Auth::user()->role == 'staff') {
                 if ($student->department_id != $staff->department_id) {
                     abort(403);
                 }
@@ -184,10 +212,9 @@ class MarkController extends Controller
 
             return redirect('/staff/students/' . $mark->student_id . '/marks')
                 ->with('update', 'Mark updated successfully');
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect()->back()
                 ->with('error', 'Something went wrong');
@@ -196,6 +223,10 @@ class MarkController extends Controller
 
     public function destroy($id)
     {
+        if (!hasPermission('MARK', 'delete')) {
+            abort(403);
+        }
+
         try {
 
             $staff = $this->getLoggedInStaff();
@@ -204,7 +235,7 @@ class MarkController extends Controller
 
             $student = Student::findOrFail($mark->student_id);
 
-            if (auth()->user()->role == 'staff') {
+            if (Auth::user()->role == 'staff') {
                 if ($student->department_id != $staff->department_id) {
                     abort(403);
                 }
@@ -215,10 +246,9 @@ class MarkController extends Controller
             return redirect()
                 ->back()
                 ->with('delete', 'Mark deleted successfully');
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect()->back()
                 ->with('error', 'Unable to delete mark');
@@ -226,16 +256,18 @@ class MarkController extends Controller
     }
     public function dashboard()
     {
+        if (!hasPermission('MARK', 'read')) {
+            abort(403);
+        }
 
-        if (auth()->user()->role == 'management') {
+        if (Auth::user()->role == 'management') {
 
             $totalStudents = Student::count();
-
         } else {
 
             $staff = Staff::where(
                 'email',
-                auth()->user()->email
+                Auth::user()->email
             )->first();
 
             $totalStudents = Student::where(
@@ -250,10 +282,13 @@ class MarkController extends Controller
 
     public function marksData()
     {
+        if (!hasPermission('MARK', 'read')) {
+            abort(403);
+        }
 
         $students = Student::with('department')->withCount('marks');
 
-        if (auth()->user()->role != 'management') {
+        if (Auth::user()->role != 'management') {
 
             $staff = $this->getLoggedInStaff();
 

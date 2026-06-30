@@ -91,6 +91,14 @@
             font-size: 15px;
         }
 
+        select {
+            background-color: #fff;
+            color: #0f172a;
+            appearance: auto;
+            -webkit-appearance: auto;
+            -moz-appearance: auto;
+        }
+
         input:focus,
         select:focus,
         textarea:focus {

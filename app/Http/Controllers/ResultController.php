@@ -41,9 +41,13 @@ class ResultController extends Controller
         );
     }
 
-    public function resultData()
+    public function resultData(Request $request)
     {
         $students = Student::with(['department', 'marks']);
+
+        if ($request->department_id) {
+            $students->where('department_id', $request->department_id);
+        }
 
         return DataTables::of($students)
 

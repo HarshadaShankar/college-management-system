@@ -11,6 +11,9 @@ use Throwable;
 use App\Models\Course;
 use App\Models\Attendance;
 use App\Models\Mark;
+use Illuminate\Support\Facades\Log;
+use App\Models\Permission;
+use Illuminate\Support\Facades\Auth;
 
 class StudentController extends Controller
 {
@@ -24,13 +27,16 @@ class StudentController extends Controller
     {
         $students = Student::with('department');
 
+
         return DataTables::of($students)
 
             ->addIndexColumn()
 
+
             ->addColumn('department_name', function ($student) {
                 return $student->department->department_name ?? '-';
             })
+
 
             ->addColumn('status_badge', function ($student) {
 
@@ -41,28 +47,61 @@ class StudentController extends Controller
                 return '<span class="status-inactive">Inactive</span>';
             })
 
+
             ->addColumn('action', function ($student) {
 
-                return '
-            <div class="action-btns">
+                $buttons = '<div class="action-btns">';
 
-                <a href="/students/' . $student->id . '/edit"
-                   class="edit-btn">
-                   Edit
-                </a>
-                
-                <button class="delete-btn">
-                   Delete
-                </button>
 
-            </div>
-            ';
+                // If user can read -> show action column
+                if (hasPermission('STUDENT', 'read')) {
+
+
+                    if (hasPermission('STUDENT', 'update')) {
+                        $buttons .= '
+            <a href="/students/' . $student->id . '/edit"
+            class="edit-btn">
+            Edit
+            </a>';
+                    }
+
+
+
+                    if (hasPermission('STUDENT', 'delete')) {
+                        $buttons .= '
+            <button class="delete-btn">
+            Delete
+            </button>';
+                    }
+
+
+
+                    // if only read permission
+                    if (
+                        !hasPermission('STUDENT', 'update')
+                        &&
+                        !hasPermission('STUDENT', 'delete')
+                    ) {
+                        $buttons .= '
+            <span style="color:#64748b;">
+            View Only
+            </span>';
+                    }
+                }
+
+
+                $buttons .= '</div>';
+
+
+                return $buttons;
             })
+
 
             ->rawColumns([
                 'status_badge',
                 'action'
             ])
+
 
             ->make(true);
     }
@@ -152,17 +191,15 @@ class StudentController extends Controller
 
             return redirect('/students')
                 ->with('success', 'Student Added Successfully');
-
         } catch (ValidationException $e) {
 
             return redirect('/students/create')
 
                 ->withErrors($e->errors())
                 ->withInput();
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/students')
                 ->with('error', 'Something went wrong');
@@ -178,10 +215,9 @@ class StudentController extends Controller
             $departments = Department::all();
 
             return view('management.students.edit', compact('student', 'departments'));
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/students')
                 ->with('error', 'Something went wrong');
@@ -260,16 +296,14 @@ class StudentController extends Controller
 
             return redirect('/students')
                 ->with('update', 'Student Updated Successfully');
-
         } catch (ValidationException $e) {
 
             return redirect("/students/{$id}/edit")
                 ->withErrors($e->errors())
                 ->withInput();
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/students')
                 ->with('error', 'Something went wrong');
@@ -286,14 +320,12 @@ class StudentController extends Controller
 
             return redirect('/students')
                 ->with('delete', 'Student Deleted Successfully');
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/students')
                 ->with('error', 'Something went wrong');
         }
     }
-
 }

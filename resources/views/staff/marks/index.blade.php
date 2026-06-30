@@ -352,13 +352,15 @@
 
         <div class="form-box">
 
-            @if($editMark)
+            @if(hasPermission('MARK','write'))
+
+                @if($editMark)
 
                 <form action="/marks/{{ $editMark->id }}" method="POST">
                     @csrf
                     @method('PUT')
 
-            @else
+                @else
 
                     <form action="/staff/students/{{ $student->id }}/marks/store" method="POST">
                         @csrf
@@ -420,6 +422,12 @@
                     </div>
 
                 </form>
+
+            @else
+                <p style="text-align:center; color:#475569; font-weight:600;">
+                    You have read-only access for marks. Create and update options are hidden.
+                </p>
+            @endif
 
         </div>
 

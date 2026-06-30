@@ -1,8 +1,9 @@
 @extends('layouts.management-master')
 
 @section('title')
-    Management Dashboard
+Management Dashboard
 @endsection
+
 
 <style>
     * {
@@ -22,203 +23,448 @@
 
     .main {
         margin-left: 260px;
-        width: 100%;
         padding: 30px;
     }
 
-    /* TOPBAR */
 
-    .topbar {
-        background: white;
-        padding: 20px;
-        border-radius: 12px;
+    /* HEADER */
+
+    .dashboard-header {
+
+        background: #0f172a;
+        color: white;
+        padding: 30px;
+        border-radius: 18px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
         margin-bottom: 30px;
+
     }
 
-    .topbar h1 {
-        color: #0f172a;
+
+    .dashboard-header h1 {
+        margin: 0;
+        font-size: 32px;
     }
 
-    .admin {
-        font-weight: bold;
-        color: #2563eb;
+
+    .dashboard-header p {
+        opacity: .8;
     }
 
-    /* CARDS */
 
-    .cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 25px;
-    }
+    .admin-badge {
 
-    .card {
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-        transition: 0.3s;
-    }
-
-    .card:hover {
-        transform: translateY(-5px);
-    }
-
-    .card h2 {
-        color: #1e293b;
-        margin-bottom: 15px;
-        font-size: 20px;
-    }
-
-    .card p {
-        color: #64748b;
-        margin-bottom: 20px;
-    }
-
-    .card a {
-        text-decoration: none;
         background: #2563eb;
-        color: white;
-        padding: 10px 16px;
-        border-radius: 6px;
-        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 30px;
+        font-weight: 600;
+
     }
 
-    .card a:hover {
-        background: #1d4ed8;
-    }
 
-    /* STATS */
+
+    /* STAT CARDS */
+
 
     .stats {
-        margin-top: 35px;
+
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 20px;
+        gap: 25px;
+
     }
 
-    .stat-box {
+
+
+    .stat-card {
+
         background: white;
         padding: 25px;
-        border-radius: 12px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-        text-align: center;
+        border-radius: 18px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+        transition: .3s;
+        position: relative;
+
     }
 
-    .stat-box h3 {
+
+    .stat-card:hover {
+
+        transform: translateY(-5px);
+
+    }
+
+
+    .stat-card h4 {
+
         color: #64748b;
-        margin-bottom: 10px;
+        margin-bottom: 15px;
+
     }
 
-    .stat-box h1 {
+
+    .stat-card h1 {
+
+        font-size: 42px;
         color: #2563eb;
-        font-size: 40px;
+
+    }
+
+
+
+    .icon {
+
+        position: absolute;
+        right: 25px;
+        top: 25px;
+        font-size: 35px;
+
+    }
+
+
+
+
+    /* CONTENT */
+
+
+    .dashboard-grid {
+
+        margin-top: 35px;
+
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 25px;
+
+    }
+
+
+
+    .panel {
+
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+
+    }
+
+
+    .panel h2 {
+
+        color: #0f172a;
+        margin-bottom: 20px;
+
+    }
+
+
+
+    .activity {
+
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+        border-bottom: 1px solid #e2e8f0;
+
+    }
+
+
+    .activity:last-child {
+        border: none;
+    }
+
+
+
+
+    .status {
+
+        padding: 8px 15px;
+        border-radius: 20px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 13px;
+
+    }
+
+
+
+
+    .quick {
+
+        display: grid;
+        gap: 15px;
+
+    }
+
+
+    .quick-item {
+
+        background: #eff6ff;
+        padding: 18px;
+        border-radius: 12px;
+        color: #1e40af;
+        font-weight: 600;
+
+    }
+
+    .card-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .card-link .stat-card {
+        cursor: pointer;
+    }
+
+    .card-link:hover .stat-card {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
     }
 </style>
 
+
 @section('content')
 
-        <!-- TOPBAR -->
 
-        <div class="topbar">
 
-            <h1>Management Dashboard</h1>
+<div class="dashboard-header">
 
-            <div class="admin">
-                Welcome Admin
-            </div>
+
+    <div>
+
+        <h1>
+            Management Dashboard
+        </h1>
+
+        <p>
+            Monitor college activities and system overview
+        </p>
+
+    </div>
+
+
+    <div class="admin-badge">
+
+        Admin
+
+    </div>
+
+
+</div>
+
+
+
+
+
+<!-- STATISTICS -->
+
+
+<div class="stats">
+
+    <a href="/departments" class="card-link">
+        <div class="stat-card">
+
+            <div class="icon">🏢</div>
+
+            <h4>
+                Departments
+            </h4>
+
+            <h1>
+                {{ $departmentCount }}
+            </h1>
+
+        </div>
+    </a>
+
+
+    <a href="/staff" class="card-link">
+        <div class="stat-card">
+
+            <div class="icon">👨‍🏫</div>
+
+            <h4>
+                Staff Members
+            </h4>
+
+            <h1>
+                {{ $staffCount }}
+            </h1>
+
+        </div>
+    </a>
+
+
+    <a href="/students" class="card-link">
+        <div class="stat-card">
+
+            <div class="icon">🎓</div>
+
+            <h4>
+                Students
+            </h4>
+
+            <h1>
+                {{ $studentCount }}
+            </h1>
+
+        </div>
+    </a>
+
+
+
+    <a href="/courses" class="card-link">
+        <div class="stat-card">
+
+            <div class="icon">📚</div>
+
+            <h4>
+                Courses
+            </h4>
+
+            <h1>
+                {{ $courseCount }}
+            </h1>
+
+        </div>
+    </a>
+
+
+</div>
+
+
+
+
+
+
+<div class="dashboard-grid">
+
+
+
+    <!-- RECENT ACTIVITY -->
+
+    <div class="panel">
+
+
+        <h2>
+            Recent Activity
+        </h2>
+
+
+        <div class="activity">
+
+            <span>
+                Staff Management
+            </span>
+
+            <span class="status">
+                Active
+            </span>
 
         </div>
 
-        <!-- MODULE CARDS -->
 
-        <div class="cards">
 
-            <div class="card">
+        <div class="activity">
 
-                <h2>Department Management</h2>
+            <span>
+                Student Records
+            </span>
 
-                <p>
-                    Add, edit and manage department details.
-                </p>
-
-                <a href="/departments">
-                    Open Module
-                </a>
-
-            </div>
-
-            <div class="card">
-
-                <h2>Staff Management</h2>
-
-                <p>
-                    Manage teaching and non-teaching staff.
-                </p>
-
-                <a href="/staff">
-                    Open Module
-                </a>
-
-            </div>
-
-            <div class="card">
-
-                <h2>Student Management</h2>
-
-                <p>
-                    Manage all student academic records.
-                </p>
-
-                <a href="/students">
-                    Open Module
-                </a>
-
-            </div>
+            <span class="status">
+                Active
+            </span>
 
         </div>
 
-        <!-- STATS -->
 
-        <div class="stats">
 
-            <div class="stat-box">
+        <div class="activity">
 
-                <h3>Total Departments</h3>
+            <span>
+                Course Management
+            </span>
 
-                <h1>{{ $departmentCount }}</h1>
-
-            </div>
-
-            <div class="stat-box">
-
-                <h3>Total Staff</h3>
-
-                <h1>{{ $staffCount }}</h1>
-
-            </div>
-
-            <div class="stat-box">
-
-                <h3>Total Students</h3>
-
-                <h1>{{ $studentCount }}</h1>
-
-            </div>
-
-            <div class="stat-box">
-
-                <h3>Active Courses</h3>
-
-                <h1>{{ $courseCount }}</h1>
-
-            </div>
+            <span class="status">
+                Active
+            </span>
 
         </div>
+
+
+
+        <div class="activity">
+
+            <span>
+                Attendance System
+            </span>
+
+            <span class="status">
+                Active
+            </span>
+
+        </div>
+
+
+    </div>
+
+
+
+
+
+
+
+    <!-- QUICK INFO -->
+
+    <div class="panel">
+
+
+        <h2>
+            System Overview
+        </h2>
+
+
+        <div class="quick">
+
+
+            <div class="quick-item">
+
+                🔐 Role Permission
+
+            </div>
+
+
+            <div class="quick-item">
+
+                👥 User Management
+
+            </div>
+
+
+            <div class="quick-item">
+
+                📊 Reports
+
+            </div>
+
+
+            <div class="quick-item">
+
+                ⚙ Settings
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+</div>
+
 
 
 @endsection

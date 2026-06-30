@@ -39,4 +39,21 @@ class StaffDashboardController extends Controller
         ));
     }
 
+    public function myCourses()
+    {
+        $staff = Staff::where(
+            'email',
+            Auth::user()->email
+        )->first();
+
+        $courses = Course::where(
+            'department_id',
+            $staff->department_id
+        )->get();
+
+        return view(
+            'staff.my-courses',
+            compact('courses')
+        );
+    }
 }

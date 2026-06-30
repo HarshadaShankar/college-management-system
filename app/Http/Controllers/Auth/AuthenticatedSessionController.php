@@ -22,22 +22,102 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
-    {
-        $request->authenticate();
+    // public function store(LoginRequest $request): RedirectResponse
+    // {
+    //     $request->authenticate();
 
-        $request->session()->regenerate();
+    //     $request->session()->regenerate();
 
-        if (auth()->user()->role == 'management') {
-            return redirect('/management/dashboard');
+    //     if (Auth::user()->role == 'management') {
+    //         return redirect('/management/dashboard');
 
-        } elseif (auth()->user()->role == 'staff') {
-            return redirect('/staff/dashboard');
+    //     } elseif (Auth::user()->role == 'staff') {
+    //         return redirect('/staff/dashboard');
             
-        } else {
-            return redirect('/student/dashboard');
+    //     } else {
+    //         return redirect('/student/dashboard');
+    //     }
+    // }
+
+    public function store(LoginRequest $request): RedirectResponse
+{
+    $request->authenticate();
+
+    $request->session()->regenerate();
+
+
+    $user = Auth::user();
+
+
+
+    // Admin login
+    if ($request->is('admin/login')) {
+
+
+        if (!in_array($user->role, ['management', 'sub_admin'])) {
+
+            Auth::logout();
+
+            return back()->withErrors([
+                'email' => 'Only Admin or Sub Admin can login here.'
+            ]);
+
         }
+
+
+        return redirect('/management/dashboard');
     }
+
+
+
+
+
+    // Staff login
+    if ($request->is('staff/login')) {
+
+
+        if ($user->role != 'staff') {
+
+
+            Auth::logout();
+
+            return back()->withErrors([
+                'email' => 'Only Staff can login here.'
+            ]);
+
+        }
+
+
+        return redirect('/staff/dashboard');
+    }
+
+
+
+
+
+    // Student login
+    if ($request->is('student/login')) {
+
+
+        if ($user->role != 'student') {
+
+
+            Auth::logout();
+
+            return back()->withErrors([
+                'email' => 'Only Students can login here.'
+            ]);
+
+        }
+
+
+        return redirect('/student/dashboard');
+    }
+
+
+
+    return redirect('/');
+}
 
     /**
      * Destroy an authenticated session.

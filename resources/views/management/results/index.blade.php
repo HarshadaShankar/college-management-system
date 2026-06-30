@@ -158,9 +158,9 @@
         <h1 style="text-align:center;">Student Results</h1>
     </div>
 
-    <div class="filter-box">
+        <div class="filter-box">
 
-        <form method="GET">
+        <form method="GET" id="resultFilterForm">
 
             <label>Department</label>
 
@@ -221,15 +221,20 @@
 
 
 @section('scripts')
-    <script>
+        <script>
 
         $(document).ready(function () {
 
-            $('#resultTable').DataTable({
+            const table = $('#resultTable').DataTable({
 
                 processing: true,
                 serverSide: true,
-                ajax: '/results/data',
+                ajax: {
+                    url: '/results/data',
+                    data: function (data) {
+                        data.department_id = $('#resultFilterForm select[name="department_id"]').val();
+                    }
+                },
 
                 columns: [
 
@@ -243,7 +248,12 @@
                     { data: 'action' },
 
                 ]
-            })
+            });
+
+            $('#resultFilterForm').on('submit', function (event) {
+                event.preventDefault();
+                table.ajax.reload();
+            });
         })
     </script>
 

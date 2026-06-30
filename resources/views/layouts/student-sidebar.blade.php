@@ -1,3 +1,12 @@
+@php
+
+$permissions = \App\Models\Permission::where(
+'role',
+'student'
+)->get()->keyBy('module_id');
+
+@endphp
+
 <style>
     /* SIDEBAR */
 
@@ -70,17 +79,29 @@
 
     <div class="menu">
 
+        @if(isset($permissions[1]) && $permissions[1]->read)
         <a href="/student/dashboard">Dashboard</a>
+        @endif
 
+        @if(isset($permissions[17]) && $permissions[17]->read)
         <a href="/student/profile">My Profile</a>
+        @endif
 
+        @if(isset($permissions[18]) && $permissions[18]->read)
         <a href="/student/courses">Available Courses</a>
+        @endif
 
+        @if(isset($permissions[19]) && $permissions[19]->read)
         <a href="/student/registered-course">My Registered Courses</a>
+        @endif
 
+        @if(isset($permissions[20]) && $permissions[20]->read)
         <a href="/student/attendance">My Attendance</a>
+        @endif
 
+        @if(isset($permissions[21]) && $permissions[21]->read)
         <a href="/student/marks">My Marks</a>
+        @endif
 
         <form method="POST" action="/logout" class="logout-form">
             @csrf
@@ -88,6 +109,7 @@
                 Logout
             </button>
         </form>
+
     </div>
 
 </div>

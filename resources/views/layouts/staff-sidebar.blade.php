@@ -1,3 +1,24 @@
+@php
+
+$user = auth()->user();
+
+$staff = \App\Models\Staff::where('user_id', $user->id)->first();
+
+$permissions = collect();
+
+if($staff) {
+    $permissions = \App\Models\Permission::where(
+        'role',
+        'staff'
+        )
+        ->where(
+            'designation_id',
+            $staff->designation_id
+            )
+            ->get()
+            ->keyBy('module_id');
+        }
+        @endphp
 <style>
     /* * {
             margin: 0;
@@ -75,15 +96,25 @@
 
     <div class="menu">
 
+        @if(isset($permissions[1]) && $permissions[1]->read)
         <a href="/staff/dashboard">Dashboard</a>
+        @endif
 
+        @if(isset($permissions[2]) && $permissions[2]->read)
         <a href="/staff/students">Students</a>
+        @endif
 
+        @if(isset($permissions[4]) && $permissions[4]->read)
         <a href="/courses">Courses</a>
+        @endif
 
+        @if(isset($permissions[3]) && $permissions[3]->read)
         <a href="/staff/attendance">Attendance</a>
+        @endif
 
+        @if(isset($permissions[6]) && $permissions[6]->read)
         <a href="/staff/marks">Marks</a>
+        @endif
 
         <form method="POST" action="/logout" class="logout-form">
             @csrf

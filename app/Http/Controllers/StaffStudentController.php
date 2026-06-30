@@ -2,18 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Http\Request;
-use App\Models\Student;
 use App\Models\Staff;
+use App\Models\Student;
+use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Support\Facades\Auth;
 
 class StaffStudentController extends Controller
 {
+    private function getLoggedInStaff()
+    {
+        return Staff::where('email', Auth::user()->email)->first();
+    }
+
     public function index()
     {
-        $userEmail = auth()->user()->email;
+        if (!hasPermission('STUDENT', 'read')) {
+            abort(403);
+        }
 
-        $staff = Staff::where('email', $userEmail)->first();
+        $staff = $this->getLoggedInStaff();
 
         $students = Student::with('department')
             ->where('department_id', $staff->department_id)
@@ -24,9 +31,11 @@ class StaffStudentController extends Controller
 
     public function getStudents()
     {
-        $userEmail = auth()->user()->email;
+        if (!hasPermission('STUDENT', 'read')) {
+            abort(403);
+        }
 
-        $staff = Staff::where('email', $userEmail)->first();
+        $staff = $this->getLoggedInStaff();
 
         $students = Student::with('department')
             ->where('department_id', $staff->department_id);
@@ -40,7 +49,6 @@ class StaffStudentController extends Controller
             })
 
             ->addColumn('status_badge', function ($student) {
-
                 if ($student->status == 'Active') {
                     return '<span class="status-active">Active</span>';
                 }
@@ -50,27 +58,47 @@ class StaffStudentController extends Controller
 
             ->addColumn('action', function ($student) {
 
-                return '
-            <div class="action-btns">
+                $buttons = '<div class="action-btns">';
 
-                <a href="/staff/students/' . $student->id . '" class="view-btn">
-                    View
-                </a>
+                // View
+                if (hasPermission('STUDENT', 'read')) {
+                    $buttons .= '
+        <a href="/staff/students/' . $student->id . '"
+           class="view-btn">
+           View
+        </a>';
+                }
 
-                <a href="/staff/students/' . $student->id . '/attendance" class="attendance-btn">
-                    Attendance
-                </a>
+                // Attendance Entry
+                if (hasPermission('ATT', 'write')) {
+                    $buttons .= '
+        <a href="/staff/students/' . $student->id . '/attendance"
+           class="attendance-btn">
+           Attendance
+        </a>';
+                }
 
-                <a href="/staff/students/' . $student->id . '/attendance/history" class="history-btn">
-                    View Attendance
-                </a>
+                // Attendance History
+                if (hasPermission('ATT', 'read')) {
+                    $buttons .= '
+        <a href="/staff/students/' . $student->id . '/attendance/history"
+           class="history-btn">
+           View Attendance
+        </a>';
+                }
 
-                <a href="/staff/students/' . $student->id . '/marks" class="marks-btn">
-                    Marks
-                </a>
+                // Marks
+                if (hasPermission('MARK', 'read')) {
+                    $buttons .= '
+        <a href="/staff/students/' . $student->id . '/marks"
+           class="marks-btn">
+           Marks
+        </a>';
+                }
 
-            </div>
-            ';
+                $buttons .= '</div>';
+
+                return $buttons;
             })
 
             ->rawColumns([
@@ -80,10 +108,20 @@ class StaffStudentController extends Controller
 
             ->make(true);
     }
+
     public function show($id)
     {
-        $student = Student::with('department')
-            ->findOrFail($id);
+        if (!hasPermission('STUDENT', 'read')) {
+            abort(403);
+        }
+
+        $staff = $this->getLoggedInStaff();
+
+        $student = Student::with('department')->findOrFail($id);
+
+        if ($student->department_id != $staff->department_id) {
+            abort(403);
+        }
 
         return view('staff.students.show', compact('student'));
     }

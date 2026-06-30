@@ -1,47 +1,84 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+@extends('layouts.auth-layout')
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+@section('title','Login')
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+@section('content')
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+<div class="form-box">
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+<h2>Welcome Back</h2>
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+<form method="POST" action="{{ route('login') }}">
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
+@csrf
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
+<div class="input-group">
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+<i class="fas fa-envelope"></i>
+
+<input
+type="email"
+name="email"
+placeholder="Email Address"
+value="{{ old('email') }}"
+required>
+
+@error('email')
+
+<div class="error">{{ $message }}</div>
+
+@enderror
+
+</div>
+
+<div class="input-group">
+
+<i class="fas fa-lock"></i>
+
+<input
+type="password"
+name="password"
+placeholder="Password"
+required>
+
+@error('password')
+
+<div class="error">{{ $message }}</div>
+
+@enderror
+
+</div>
+
+<button class="btn">
+
+Login
+
+</button>
+
+<div class="bottom">
+
+<a href="{{ route('password.request') }}">
+
+Forgot Password?
+
+</a>
+
+</div>
+
+<div class="bottom">
+
+New Student?
+
+<a href="{{ route('register') }}">
+
+Register
+
+</a>
+
+</div>
+
+</form>
+
+</div>
+
+@endsection

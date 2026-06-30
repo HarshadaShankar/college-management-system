@@ -9,16 +9,56 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\StaffStudentController;
 use App\Http\Controllers\StaffDashboardController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\MarkController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\ResultController;
 use App\Http\Controllers\DesignationController;
+use App\Http\Controllers\ManagementRoleController;
+use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\UserController;
 use LDAP\Result;
 
 
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('auth.login');
+});
+
+Route::get('/', function () {
+    return view('auth.home');
+})->name('home');
+
+Route::get('/admin/login', function () {
+    return view('auth.admin-login');
+})->name('admin.login');
+
+Route::post('/admin/login', [AuthenticatedSessionController::class, 'store']);
+
+Route::get('/staff/login', function () {
+    return view('auth.staff-login');
+})->name('staff.login');
+
+Route::post('/staff/login', [AuthenticatedSessionController::class, 'store']);
+
+Route::get('/student/login', function () {
+    return view('auth.student-login');
+})->name('student.login');
+
+Route::post('/student/login', [AuthenticatedSessionController::class, 'store']);
+
+// Route::get('/student/register', [RegisteredUserController::class, 'create'])
+//     ->name('student.register');
+Route::get('/student/register', function () {
+    return view('auth.student-register');
+})->name('student.register');
+
+Route::post('/student/register', [RegisteredUserController::class, 'store']);
+
+
+Route::get('/test-email', function () {
+    return view('emails.gmailTemplate');
 });
 
 Route::get('/dashboard', function () {
@@ -49,7 +89,6 @@ Route::middleware(['auth', 'role:management'])->group(function () {
             'studentCount',
             'courseCount'
         ));
-
     });
 
     Route::get('/departments', [DepartmentController::class, 'index']);
@@ -64,6 +103,14 @@ Route::middleware(['auth', 'role:management'])->group(function () {
     Route::get('/designations', [DesignationController::class, 'index']);
     Route::post('/designations', [DesignationController::class, 'store']);
     Route::delete('/designations/{id}', [DesignationController::class, 'destroy']);
+    Route::get('/designations/{id}/edit', [DesignationController::class, 'edit']);
+    Route::put('/designations/{id}', [DesignationController::class, 'update']);
+
+    Route::get('/management-roles', [ManagementRoleController::class, 'index']);
+    Route::post('/management-roles', [ManagementRoleController::class, 'store']);
+    Route::get('/management-roles/{id}/edit', [ManagementRoleController::class, 'edit']);
+    Route::put('/management-roles/{id}', [ManagementRoleController::class, 'update']);
+    Route::delete('/management-roles/{id}', [ManagementRoleController::class, 'destroy']);
 
 
     Route::get('/staff', [StaffController::class, 'index']);
@@ -94,6 +141,13 @@ Route::middleware(['auth', 'role:management'])->group(function () {
     Route::get('/management/results/{id}', [ResultController::class, 'show']);
     Route::get('/results/{student}/marks/data', [ResultController::class, 'marksData']);
     // Route::get('/management/results/report', [ResultController::class, 'report']);
+
+    Route::get('/permissions', [PermissionController::class, 'index']);
+    Route::post('/permissions/save', [PermissionController::class, 'save']);
+
+    Route::get('/management/users/create', [UserController::class, 'createManagementUser']);
+    Route::post('/management/users', [UserController::class, 'storeManagementUser']);
+    
 });
 
 // Route::middleware(['auth', 'role:management,staff'])->group(function () {
@@ -120,6 +174,7 @@ Route::middleware(['auth', 'role:staff'])->group(function () {
 
     Route::get('/staff/attendance', [AttendanceController::class, 'dashboard']);
     Route::get('/staff/attendance/data', [AttendanceController::class, 'attendanceData']);
+    Route::post('/staff/attendance/save-single', [AttendanceController::class, 'saveSingleAttendance']);
 
     // Marks
     Route::get('/staff/students/{id}/marks', [MarkController::class, 'index']);
@@ -130,6 +185,8 @@ Route::middleware(['auth', 'role:staff'])->group(function () {
 
     Route::get('/staff/marks', [MarkController::class, 'dashboard']);
     Route::get('/staff/marks/data', [MarkController::class, 'marksData']);
+
+    Route::get('/staff/my-courses', [StaffDashboardController::class, 'myCourses']);
 });
 
 
@@ -144,8 +201,6 @@ Route::middleware(['auth', 'role:management,staff'])->group(function () {
     Route::get('/courses/{id}/edit', [CourseController::class, 'edit']);
     Route::put('/courses/{id}', [CourseController::class, 'update']);
     Route::delete('/courses/{id}', [CourseController::class, 'destroy']);
-
-
 });
 
 Route::middleware(['auth', 'role:student'])->group(function () {
@@ -160,7 +215,7 @@ Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('/student/courses', [StudentDashboardController::class, 'courses']);
     Route::get('/student/courses/data', [StudentDashboardController::class, 'availableCourseData']);
 
-    Route::get('/student/registered-course', [StudentDashboardController::class, 'registeredCourse'] );
+    Route::get('/student/registered-course', [StudentDashboardController::class, 'registeredCourse']);
     Route::get('/student/registered-course/data', [StudentDashboardController::class, 'registeredCourseData']);
 
     Route::post('/student/register-course/{id}', [StudentDashboardController::class, 'registerCourse']);
@@ -169,12 +224,10 @@ Route::middleware(['auth', 'role:student'])->group(function () {
     Route::get('/student/attendance/data', [StudentDashboardController::class, 'attendanceData']);
     Route::get('/student/course/{id}/attendance/data', [StudentDashboardController::class, 'courseAttendanceData']);
 
-    
+
     Route::get('/student/marks', [StudentDashboardController::class, 'marks']);
     Route::get('/student/marks/data', [StudentDashboardController::class, 'marksData']);
     Route::get('/student/course/{id}/marks/data', [StudentDashboardController::class, 'courseMarksData']);
-    
-
 });
 
 

@@ -9,13 +9,15 @@ use App\Models\Attendance;
 use App\Models\Mark;
 use App\Models\Student;
 use App\Models\CourseRegistration;
+use App\Models\Staff;
 use Illuminate\Support\Facades\Auth;
+
 class StudentDashboardController extends Controller
 {
 
     public function dashboard()
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $student = Student::where('email', $user->email)->first();
 
@@ -61,7 +63,7 @@ class StudentDashboardController extends Controller
     {
         $course = Course::findOrFail($id);
 
-        $user = auth()->user();
+        $user = Auth::user();
 
         $student = Student::where('email', $user->email)->first();
 
@@ -102,7 +104,7 @@ class StudentDashboardController extends Controller
     }
     public function profile()
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $student = Student::where('email', $user->email)->first();
 
@@ -133,7 +135,7 @@ class StudentDashboardController extends Controller
     {
         $student = Student::where(
             'email',
-            auth()->user()->email
+            Auth::user()->email
         )->first();
 
         $courses = Course::where(
@@ -167,7 +169,7 @@ class StudentDashboardController extends Controller
     }
     public function registerCourse($id)
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $student = Student::where(
             'email',
@@ -205,7 +207,7 @@ class StudentDashboardController extends Controller
 
     public function courseAttendanceData($id)
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $student = Student::where(
             'email',
@@ -239,7 +241,7 @@ class StudentDashboardController extends Controller
 
     public function courseMarksData($id)
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $student = Student::where('email', $user->email)->first();
 
@@ -262,7 +264,7 @@ class StudentDashboardController extends Controller
     }
     public function registeredCourse()
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $student = Student::where('email', $user->email)->first();
 
@@ -281,7 +283,7 @@ class StudentDashboardController extends Controller
 
     public function registeredCourseData()
     {
-        $student = Student::where('email', auth()->user()->email)->first();
+        $student = Student::where('email', Auth::user()->email)->first();
 
         $courses = CourseRegistration::join(
             'courses',
@@ -320,7 +322,7 @@ class StudentDashboardController extends Controller
 
     public function attendance()
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $student = Student::where('email', $user->email)->first();
 
@@ -343,7 +345,7 @@ class StudentDashboardController extends Controller
     {
         $student = Student::where(
             'email',
-            auth()->user()->email
+            Auth::user()->email
         )->first();
 
         $attendance = Attendance::with('course')
@@ -375,7 +377,7 @@ class StudentDashboardController extends Controller
 
     public function marks()
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $student = Student::where('email', $user->email)->first();
 
@@ -395,7 +397,7 @@ class StudentDashboardController extends Controller
 
     public function marksData()
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $student = Student::where('email', $user->email)->first();
 
@@ -421,4 +423,5 @@ class StudentDashboardController extends Controller
 
             ->make(true);
     }
+
 }

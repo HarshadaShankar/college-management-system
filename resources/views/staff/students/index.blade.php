@@ -186,23 +186,22 @@
         }
 
     }
-
 </style>
 
 
 @if (session('success'))
 
-    <div class="toast success-toast">
-        {{ session('success') }}
-    </div>
+<div class="toast success-toast">
+    {{ session('success') }}
+</div>
 
 @endif
 
 @if (session('error'))
 
-    <div class="toast delete-toast">
-        {{ session('error') }}
-    </div>
+<div class="toast delete-toast">
+    {{ session('error') }}
+</div>
 
 @endif
 
@@ -241,67 +240,100 @@
 
             @foreach($students as $student)
 
-                <tr>
+            <tr>
 
-                    <td>{{ $loop->iteration }}</td>
+                <td>{{ $loop->iteration }}</td>
 
-                    <td>{{ $student->student_code }}</td>
+                <td>{{ $student->student_code }}</td>
 
-                    <td>{{ $student->name }}</td>
+                <td>{{ $student->name }}</td>
 
-                    <td>{{ $student->department->department_name }}</td>
+                <td>{{ $student->department->department_name }}</td>
 
-                    <td>{{ $student->year }}</td>
+                <td>{{ $student->year }}</td>
 
-                    <td>{{ $student->semester }}</td>
+                <td>{{ $student->semester }}</td>
 
-                    <td>{{ $student->email }}</td>
+                <td>{{ $student->email }}</td>
 
-                    <td>{{ $student->phone }}</td>
+                <td>{{ $student->phone }}</td>
 
-                    <td>
+                <td>
 
-                        @if($student->status == 'Active')
+                    @if($student->status == 'Active')
 
-                            <span class="status-active">
-                                Active
-                            </span>
+                    <span class="status-active">
+                        Active
+                    </span>
 
-                        @else
+                    @else
 
-                            <span class="status-inactive">
-                                Inactive
-                            </span>
+                    <span class="status-inactive">
+                        Inactive
+                    </span>
+
+                    @endif
+
+                </td>
+
+                <td>
+
+                    <div class="action-btns">
+
+
+                        @if(hasPermission('students','view'))
+
+                        <a href="/staff/students/{{ $student->id }}" class="view-btn">
+                            View
+                        </a>
 
                         @endif
 
-                    </td>
 
-                    <td>
 
-                        <div class="action-btns">
+                        @if(hasPermission('attendance','create'))
 
-                            <a href="/staff/students/{{ $student->id }}" class="view-btn">
-                                View
-                            </a>
+                        <a href="/staff/students/{{ $student->id }}/attendance"
+                            class="attendance-btn">
 
-                            <a href="/staff/students/{{ $student->id }}/attendance" class="attendance-btn">
-                                Attendance
-                            </a>
+                            Attendance
 
-                            <a href="/staff/students/{{ $student->id }}/attendance/history" class="history-btn">
-                                View Attendance
-                            </a>
+                        </a>
 
-                            <a href="/staff/students/{{ $student->id }}/marks" class="marks-btn">
-                                Marks
-                            </a>
+                        @endif
 
-                        </div>
 
-                    </td>
 
-                </tr>
+                        @if(hasPermission('attendance','view'))
+
+                        <a href="/staff/students/{{ $student->id }}/attendance/history"
+                            class="history-btn">
+
+                            View Attendance
+
+                        </a>
+
+                        @endif
+
+
+
+                        @if(hasPermission('marks','view'))
+
+                        <a href="/staff/students/{{ $student->id }}/marks"
+                            class="marks-btn">
+
+                            Marks
+
+                        </a>
+
+                        @endif
+
+
+                    </div>
+
+                </td>
+
+            </tr>
 
             @endforeach
 
@@ -316,37 +348,53 @@
 
 
 @section('scripts')
-    <script>
+<script>
+    $(document).ready(function() {
 
-        $(document).ready(function () {
+        $('#studentTable').DataTable({
 
-            $('#studentTable').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: '/staff/students/data',
 
-                processing: true,
-                serverSide: true,
-                ajax: '/staff/students/data',
+            columns: [
 
-                columns: [
-
-                    {
-                        data: 'DT_RowIndex',
-                        name: 'DT_RowIndex',
-                        orderable: false,
-                        searchable: false
-                    },
-                    { data: 'student_code' },
-                    { data: 'name' },
-                    { data: 'department_name' },
-                    { data: 'year' },
-                    { data: 'semester' },
-                    { data: 'email' },
-                    { data: 'phone' },
-                    { data: 'status_badge' },
-                    { data: 'action' },
-                ]
-            })
+                {
+                    data: 'DT_RowIndex',
+                    name: 'DT_RowIndex',
+                    orderable: false,
+                    searchable: false
+                },
+                {
+                    data: 'student_code'
+                },
+                {
+                    data: 'name'
+                },
+                {
+                    data: 'department_name'
+                },
+                {
+                    data: 'year'
+                },
+                {
+                    data: 'semester'
+                },
+                {
+                    data: 'email'
+                },
+                {
+                    data: 'phone'
+                },
+                {
+                    data: 'status_badge'
+                },
+                {
+                    data: 'action'
+                },
+            ]
         })
-
-    </script>
+    })
+</script>
 
 @endsection

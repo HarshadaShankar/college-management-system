@@ -6,7 +6,10 @@ use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Http\Request;
 use App\Models\Course;
 use App\Models\Department;
+use App\Models\Permission;
 use App\Models\Staff;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -19,7 +22,10 @@ class CourseController extends Controller
 
     public function index()
     {
-        if (auth()->user()->role == 'management') {
+        if (!hasPermission('COURSE', 'read')) {
+            abort(403);
+        }
+        if (Auth::user()->role == 'management') {
             $courses = Course::with('department')->get();
         } else {
             $staff = $this->getLoggedInStaff();
@@ -30,20 +36,23 @@ class CourseController extends Controller
             )->get();
         }
 
-        return view('staff.courses.index', compact('courses'));
+        return view(
+            'staff.courses.index',
+            compact('courses')
+        );
     }
 
     private function getLoggedInStaff()
     {
         return Staff::where(
             'email',
-            auth()->user()->email
+            Auth::user()->email
         )->first();
     }
 
     public function getCourses()
     {
-        if (auth()->user()->role == 'management') {
+        if (Auth::user()->role == 'management') {
             $courses = Course::with('department', 'staff');
         } else {
             $staff = $this->getLoggedInStaff();
@@ -75,20 +84,35 @@ class CourseController extends Controller
 
             ->addColumn('action', function ($course) {
 
-                return '
-            <div class="action-btns">
+                $buttons = '<div class="action-btns">';
 
-                <a href="/courses/' . $course->id . '/edit"
-                   class="edit-btn">
-                   Edit
-                </a>
-                
-                <button class="delete-btn">
-                   Delete
-                </button>
+               if (hasPermission('COURSE', 'update')) {
+                    $buttons .= '
+        <a href="/courses/' . $course->id . '/edit"
+           class="edit-btn">
+           Edit
+        </a>';
+                }
 
-            </div>
-            ';
+               if (hasPermission('COURSE', 'delete')) {
+                    $buttons .= '
+        <form method="POST"
+              action="/courses/' . $course->id . '"
+              style="display:inline;">
+
+            ' . csrf_field() . '
+            ' . method_field('DELETE') . '
+
+            <button type="submit" class="delete-btn">
+                Delete
+            </button>
+
+        </form>';
+                }
+
+                $buttons .= '</div>';
+
+                return $buttons;
             })
 
             ->rawColumns([
@@ -101,11 +125,18 @@ class CourseController extends Controller
 
     public function create()
     {
-        
-        if (auth()->user()->role == 'management') {
+        if (!hasPermission('COURSE', 'write')) {
+            abort(403);
+        }
+
+        $user = Auth::user();
+
+        if ($user->role == 'management') {
+
             $departments = Department::all();
             $staffs = Staff::all();
         } else {
+
             $staff = $this->getLoggedInStaff();
 
             $departments = Department::where(
@@ -119,11 +150,18 @@ class CourseController extends Controller
             )->get();
         }
 
-        return view('staff.courses.create', compact('departments', 'staffs'));
+        return view(
+            'staff.courses.create',
+            compact('departments', 'staffs')
+        );
     }
 
     public function store(Request $request)
     {
+        if (!hasPermission('COURSE', 'write')) {
+            abort(403);
+        }
+
         try {
 
             $request->validate([
@@ -172,16 +210,14 @@ class CourseController extends Controller
 
             return redirect('/courses')
                 ->with('success', 'Course Added Successfully');
-
         } catch (ValidationException $e) {
 
             return redirect('/courses/create')
                 ->withErrors($e->errors())
                 ->withInput();
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/courses')
                 ->with('error', 'Something went wrong');
@@ -190,6 +226,10 @@ class CourseController extends Controller
 
     public function edit($id)
     {
+        if (!hasPermission('COURSE', 'update')) {
+            abort(403);
+        }
+
         try {
 
             $course = Course::findOrFail($id);
@@ -199,10 +239,9 @@ class CourseController extends Controller
             $staffs = Staff::all();
 
             return view('staff.courses.edit', compact('course', 'departments', 'staffs'));
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/courses')
                 ->with('error', 'Something went wrong');
@@ -211,6 +250,10 @@ class CourseController extends Controller
 
     public function update(Request $request, $id)
     {
+        if (!hasPermission('COURSE', 'update')) {
+            abort(403);
+        }
+
         try {
 
             $request->validate([
@@ -261,16 +304,14 @@ class CourseController extends Controller
 
             return redirect('/courses')
                 ->with('update', 'Course Updated Successfully');
-
         } catch (ValidationException $e) {
 
             return redirect("/courses/{$id}/edit")
                 ->withErrors($e->errors())
                 ->withInput();
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/courses')
                 ->with('error', 'Something went wrong');
@@ -279,6 +320,10 @@ class CourseController extends Controller
 
     public function destroy($id)
     {
+        if (!hasPermission('COURSE', 'delete')) {
+            abort(403);
+        }
+
         try {
 
             $course = Course::findOrFail($id);
@@ -287,13 +332,13 @@ class CourseController extends Controller
 
             return redirect('/courses')
                 ->with('delete', 'Course Deleted Successfully');
-
         } catch (Throwable $e) {
 
-            \Log::error($e->getMessage());
+            Log::error($e->getMessage());
 
             return redirect('/courses')
                 ->with('error', 'Something went wrong');
         }
     }
+
 }

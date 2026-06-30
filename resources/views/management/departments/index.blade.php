@@ -199,115 +199,127 @@
         }
 
     }
-
-   
 </style>
 
 
 @section('content')
 
-    <div class="container">
+<div class="container">
 
-        <div class="top">
+    <div class="top">
 
-            <h1>Department Management</h1>
+        <h1>Department Management</h1>
 
-            <a href="/departments/create" class="add-btn">
-                + Add Department
-            </a>
+        @if(hasPermission('DEPT','write'))
 
-        </div>
-
-        @if (session('success'))
-
-            <div class="toast success-toast">
-                {{ session('success') }}
-            </div>
+        <a href="/departments/create" class="add-btn">
+            + Add Department
+        </a>
 
         @endif
-
-        @if (session('error'))
-
-            <div class="toast delete-toast">
-                {{ session('error') }}
-            </div>
-
-        @endif
-
-        @if (session('update'))
-
-            <div class="toast success-toast">
-                {{ session('update') }}
-            </div>
-
-        @endif
-
-        @if (session('delete'))
-
-            <div class="toast delete-toast">
-                {{ session('delete') }}
-            </div>
-
-        @endif
-
-        <table border="1" cellpadding="10" id="departmentTable">
-
-            <thead>
-
-                <tr>
-                    <th>ID</th>
-                    <th>Department</th>
-                    <th>Code</th>        
-                    <th>Type</th>
-                    <th>Intake</th>
-                    <th>Established</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-            </tbody>
-
-        </table>
 
     </div>
+
+    @if (session('success'))
+
+    <div class="toast success-toast">
+        {{ session('success') }}
+    </div>
+
+    @endif
+
+    @if (session('error'))
+
+    <div class="toast delete-toast">
+        {{ session('error') }}
+    </div>
+
+    @endif
+
+    @if (session('update'))
+
+    <div class="toast success-toast">
+        {{ session('update') }}
+    </div>
+
+    @endif
+
+    @if (session('delete'))
+
+    <div class="toast delete-toast">
+        {{ session('delete') }}
+    </div>
+
+    @endif
+
+    <table border="1" cellpadding="10" id="departmentTable">
+
+        <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Department</th>
+                <th>Code</th>
+                <th>Type</th>
+                <th>Intake</th>
+                <th>Established</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        </tbody>
+
+    </table>
+
+</div>
 @endsection
 
 @section('scripts')
 
-    <script>
+<script>
+    $(document).ready(function() {
 
-        $(document).ready(function () {
+        $('#departmentTable').DataTable({
 
-            $('#departmentTable').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: '/departments/data',
 
-                processing: true,
-                serverSide: true,
-                ajax: '/departments/data',
-
-                columns: [
-                    {
-                        data: 'DT_RowIndex',
-                        name: 'DT_RowIndex',
-                        orderable: false,
-                        searchable: false
-                    },
-                    { data: 'department_name' },
-                    { data: 'department_code' },
-                    { data: 'department_type' },
-                    { data: 'intake_capacity' },
-                    { data: 'established_year' },
-                    { data: 'status_badge' },
-                    { data: 'action' }
-                ]
-
-            });
+            columns: [{
+                    data: 'DT_RowIndex',
+                    name: 'DT_RowIndex',
+                    orderable: false,
+                    searchable: false
+                },
+                {
+                    data: 'department_name'
+                },
+                {
+                    data: 'department_code'
+                },
+                {
+                    data: 'department_type'
+                },
+                {
+                    data: 'intake_capacity'
+                },
+                {
+                    data: 'established_year'
+                },
+                {
+                    data: 'status_badge'
+                },
+                {
+                    data: 'action'
+                }
+            ]
 
         });
 
-
-    </script>
+    });
+</script>
 @endsection

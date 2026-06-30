@@ -1,6 +1,6 @@
 @extends('layouts.staff-master')
 @section('title')
-    Staff Dashboard
+Staff Dashboard
 @endsection
 
 <style>
@@ -64,50 +64,92 @@
             margin-left: 0;
         }
     }
+
+    .card-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .card-link .card {
+        cursor: pointer;
+    }
+
+    .card-link:hover .card {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
+    }
+
+
+
+    .card-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .subject-card {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card-icon {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+
+    .subject-card small {
+        color: #64748b;
+        display: block;
+        margin-top: 8px;
+    }
+
+    .card-link:hover .card {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(37, 99, 235, .15);
+    }
 </style>
 
 @section('content')
 
-    <div class="top">
+<div class="top">
 
-        <h1>Staff Dashboard</h1>
+    <h1>Staff Dashboard</h1>
 
-    </div>
+</div>
 
-    <div class="cards">
+<div class="cards">
 
+    <a href="/courses" class="card-link">
         <div class="card">
-
+            <div class="card-icon">📖</div>
             <h2>{{ $courseCount }}</h2>
-
             <p>Total Courses</p>
-
         </div>
+    </a>
 
+    <a href="/staff/students" class="card-link">
         <div class="card">
-
+            <div class="card-icon">👨‍🎓</div>
             <h2>{{ $studentCount }}</h2>
-
             <p>Total Students</p>
-
         </div>
+    </a>
 
+    <a href="/staff/attendance" class="card-link">
         <div class="card">
-
+            <div class="card-icon">📅</div>
             <h2>{{ $attendancePending }}</h2>
-
             <p>Attendance Pending</p>
-
         </div>
+    </a>
 
-        <div class="card">
-
+    <a href="/staff/my-courses" class="card-link">
+        <div class="card subject-card">
+            <div class="card-icon">📚</div>
             <h2>{{ $subjectCount }}</h2>
-
-            <p>Assigned Subjects</p>
-
+            <p>My Courses</p>
         </div>
+    </a>
 
-    </div>
+</div>
 
 @endsection

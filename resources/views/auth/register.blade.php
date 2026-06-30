@@ -43,10 +43,20 @@
             <label for="role">Role</label>
 
             <select name="role" id="role" class="block mt-1 w-full">
-                <!-- <option value="management">Management</option> -->
-                 <option value="">Select Role</option>
+                <option value="">Select Role</option>
+                <option value="management">Management</option>
                 <option value="staff">Staff</option>
                 <option value="student">Student</option>
+            </select>
+        </div>
+
+        <div class="mt-4" id="managementRoleWrap" style="display:none;">
+            <label for="management_role">Management Role</label>
+
+            <select name="management_role" id="management_role" class="block mt-1 w-full">
+                <option value="">Select Management Role</option>
+                <option value="admin">Admin</option>
+                <option value="sub_admin">Sub Admin</option>
             </select>
         </div>
         
@@ -60,6 +70,24 @@
                 {{ __('Register') }}
             </x-primary-button>
         </div>
+
+        <script>
+            const roleSelect = document.getElementById('role');
+            const managementRoleWrap = document.getElementById('managementRoleWrap');
+            const managementRoleSelect = document.getElementById('management_role');
+
+            function toggleManagementRole() {
+                const isManagement = roleSelect.value === 'management';
+                managementRoleWrap.style.display = isManagement ? 'block' : 'none';
+
+                if (!isManagement) {
+                    managementRoleSelect.value = '';
+                }
+            }
+
+            roleSelect.addEventListener('change', toggleManagementRole);
+            toggleManagementRole();
+        </script>
         
     </form>
 </x-guest-layout>
